@@ -9,6 +9,7 @@ import DownloadSection from '@/components/DownloadSection'
 import FAQ from '@/components/FAQ'
 import Footer from '@/components/Footer'
 import ComingSoonModal from '@/components/ui/ComingSoonModal'
+import EndfieldEffects from '@/components/EndfieldEffects'
 
 export default function LandingPage() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
@@ -31,6 +32,9 @@ export default function LandingPage() {
 
   return (
     <div className="mesh-bg min-h-screen">
+      {/* Particle canvas + minimap + progress bar поверх всего */}
+      <EndfieldEffects />
+
       <Navbar theme={theme} onToggleTheme={toggleTheme} onWaitlist={openWaitlist} />
       <main>
         <Hero onWaitlist={openWaitlist} />
