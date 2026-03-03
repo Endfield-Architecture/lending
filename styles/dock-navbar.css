@@ -1,0 +1,450 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ENDFIELD — macOS Tahoe Dock  ·  Dark Optical Glass Rod
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+
+/* ── 1. DOCK BODY ───────────────────────────────────────────────────────── */
+.dock-bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  -webkit-transform: translateX(-50%) translateZ(0);
+  z-index: 1000;
+  animation: dockIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  display: flex;
+  align-items: center;
+  gap: 0px;
+  padding: 7px 10px;
+  border-radius: 24px;
+  width: min(1060px, calc(100vw - 32px));
+
+  /* Lens-accurate blur: slight hue-rotate to push highlights into cool-blue register */
+  backdrop-filter: blur(44px) saturate(1.52) contrast(1.14) hue-rotate(-5deg) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(1.52) contrast(1.14) hue-rotate(-5deg) !important;
+
+  /* Dark glass — layered:
+     1. Noise texture (tactile grain)
+     2. Edge-density vignette — radial darkens perimeter ~6% to simulate glass wall density
+     3. Base tint */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"),
+    /* Edge density: darkens outer 6-8% to simulate glass wall thickness */
+    radial-gradient(ellipse 86% 72% at 50% 48%,
+      rgba(255, 255, 255, 0.018) 0%,
+      rgba(255, 255, 255, 0.008) 38%,
+      transparent 56%,
+      rgba(0, 0, 14, 0.062) 72%,
+      rgba(0, 0, 18, 0.11) 86%,
+      rgba(0, 0, 20, 0.16) 100%),
+    rgba(10, 10, 18, 0.73) !important;
+  background-size: 200px 200px, 100% 100%, 100% 100% !important;
+
+  /* Outer 1px border — top edge sharper/brighter, bottom darker */
+  outline: none;
+  border: 1px solid transparent;
+  /* Use border-image to give top/bottom different values */
+  box-shadow:
+    /* ── TOP EDGE: sharpened — tighter cool-blue highlight, higher micro-contrast ── */
+    inset 0 1px 0 rgba(210, 230, 255, 0.26),
+    inset 0 1.5px 0 rgba(195, 218, 255, 0.13),
+    inset 0 2px 0 rgba(180, 208, 255, 0.05),
+    /* Cool sub-pixel tint — tighter fade than before */
+    inset 0 0.5px 0 rgba(165, 215, 255, 0.22),
+    /* ── BOTTOM EDGE: compressed darker band — light bending downward ── */
+    inset 0 -1px 0 rgba(0, 2, 28, 0.90),
+    inset 0 -1.5px 0 rgba(0, 2, 22, 0.55),
+    inset 0 -2px 0 rgba(0, 2, 18, 0.32),
+    inset 0 -4px 8px rgba(0, 2, 16, 0.18),
+    /* ── SIDE EDGES: dense glass walls, slightly darkened ── */
+    inset 1px 0 0 rgba(195, 215, 255, 0.07),
+    inset -1px 0 0 rgba(195, 215, 255, 0.07),
+    inset 2px 0 5px rgba(0, 0, 0, 0.10),
+    inset -2px 0 5px rgba(0, 0, 0, 0.10),
+    inset 4px 0 10px rgba(0, 0, 10, 0.06),
+    inset -4px 0 10px rgba(0, 0, 10, 0.06),
+    /* ── LIFT SHADOW STACK ── */
+    0 2px 6px rgba(0, 0, 0, 0.38),
+    0 8px 28px rgba(0, 0, 0, 0.42),
+    0 20px 60px rgba(0, 0, 0, 0.26),
+    /* ── OUTER AMBIENT: cool indigo bloom ── */
+    0 0 0 1px rgba(65, 95, 200, 0.065),
+    0 0 45px 10px rgba(50, 72, 180, 0.070),
+    0 0 90px 24px rgba(32, 52, 155, 0.042);
+
+  isolation: isolate;
+  will-change: transform;
+}
+
+/* ── 2. ::before — top optical edge: 1px sharp, cool-blue tinted, high contrast ── */
+.dock-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  /* Sharp 1px top lens face: cool-blue, high micro-contrast, tighter 1px falloff.
+     Edge density thickens optically — no soft glow, physical surface only. */
+  background:
+    linear-gradient(180deg,
+      rgba(200, 228, 255, 0.24) 0px,
+      rgba(188, 218, 255, 0.15) 0.5px,
+      rgba(168, 205, 255, 0.07) 1px,
+      rgba(155, 195, 255, 0.02) 1.5px,
+      transparent 2px,
+      transparent 100%);
+  mix-blend-mode: screen;
+}
+
+/* ── 3. ::after — internal volume scatter + bottom compression simulation ── */
+.dock-bar::after {
+  content: '';
+  position: absolute;
+  inset: 2px 8px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  /* Two layers:
+     A) Radial center scatter — slightly warmer, creates optical thinness at center
+     B) Bottom linear compression — tighter darkening band, simulates dense glass wall */
+  background:
+    radial-gradient(ellipse 66% 42% at 50% 30%,
+      rgba(155, 182, 255, 0.028) 0%,
+      rgba(140, 170, 255, 0.014) 38%,
+      transparent 62%),
+    linear-gradient(180deg,
+      transparent 50%,
+      rgba(0, 0, 16, 0.048) 68%,
+      rgba(0, 0, 20, 0.088) 84%,
+      rgba(0, 0, 24, 0.13) 94%,
+      rgba(0, 0, 26, 0.16) 100%);
+  /* Heavier blur removes any residual band edge */
+  filter: blur(8px);
+  mix-blend-mode: normal;
+}
+
+/* Children above pseudo-elements */
+.dock-bar>* {
+  position: relative;
+  z-index: 2;
+}
+
+/* ── LOGO ───────────────────────────────────────────────────────────────── */
+.dock-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 16px;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition:
+    background 0.15s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dock-logo:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.dock-logo:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.dock-logo-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 8px rgba(0, 0, 0, 0.30);
+  flex-shrink: 0;
+}
+
+.dock-logo-name {
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+  font-size: 14.5px;
+  font-weight: 620;
+  letter-spacing: -0.030em;
+  color: rgba(210, 220, 248, 0.92);
+  white-space: nowrap;
+}
+
+/* ── SPACER ─────────────────────────────────────────────────────────────── */
+.dock-spacer {
+  flex: 1;
+}
+
+/* ── NAV GROUP — absolutely centered ────────────────────────────────────── */
+.dock-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ── DIVIDER ────────────────────────────────────────────────────────────── */
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.07) 20%,
+      rgba(255, 255, 255, 0.12) 50%,
+      rgba(255, 255, 255, 0.07) 80%,
+      transparent 100%);
+  flex-shrink: 0;
+}
+
+/* ── NAV LINKS ──────────────────────────────────────────────────────────── */
+.dock-nav-link {
+  position: relative;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 460;
+  letter-spacing: -0.018em;
+  color: rgba(200, 212, 244, 0.65);
+  text-decoration: none;
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    color 0.14s ease,
+    background 0.14s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.18s ease;
+}
+
+.dock-nav-link:hover {
+  color: rgba(215, 225, 255, 0.96);
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-4px) scale(1.10);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.36),
+    0 2px 8px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dock-nav-link:active {
+  transform: translateY(-1px) scale(0.98);
+  transition-duration: 0.07s;
+  box-shadow: none;
+}
+
+.dock-nav-link.active {
+  color: rgba(215, 225, 255, 0.92);
+}
+
+.dock-nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(175, 200, 255, 0.92);
+  box-shadow:
+    0 0 5px rgba(155, 185, 255, 0.85),
+    0 0 10px rgba(135, 170, 255, 0.40);
+}
+
+/* ── RIGHT GROUP ────────────────────────────────────────────────────────── */
+.dock-right-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* ── ICON BUTTON ────────────────────────────────────────────────────────── */
+.dock-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: rgba(200, 212, 244, 0.55);
+  cursor: pointer;
+  transition:
+    color 0.14s ease,
+    background 0.14s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.18s ease;
+}
+
+.dock-icon-btn:hover {
+  color: rgba(215, 225, 255, 0.95);
+  background: rgba(255, 255, 255, 0.07);
+  transform: translateY(-4px) scale(1.14);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.34),
+    0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.dock-icon-btn:active {
+  transform: translateY(0) scale(0.92);
+  transition-duration: 0.07s;
+}
+
+/* ── CTA ────────────────────────────────────────────────────────────────── */
+.dock-cta {
+  position: relative;
+  padding: 7px 16px;
+  border-radius: 13px;
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  white-space: nowrap;
+  border: none;
+  overflow: hidden;
+  color: rgba(230, 220, 255, 0.96);
+  background:
+    linear-gradient(160deg,
+      rgba(140, 100, 220, 0.22) 0%,
+      rgba(110, 75, 190, 0.14) 50%,
+      rgba(125, 88, 208, 0.18) 100%),
+    rgba(30, 20, 55, 0.20);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 30, 0.40),
+    0 0 0 1px rgba(160, 130, 255, 0.16),
+    0 2px 10px rgba(60, 20, 140, 0.28),
+    0 4px 20px rgba(40, 10, 100, 0.18);
+  transition:
+    background 0.18s ease,
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.18s ease;
+}
+
+.dock-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+      transparent 0px,
+      transparent 3px,
+      rgba(255, 255, 255, 0.05) 4px,
+      rgba(255, 255, 255, 0.08) 6px,
+      rgba(255, 255, 255, 0.03) 8px,
+      transparent 12px);
+  mix-blend-mode: screen;
+}
+
+.dock-cta:hover {
+  background:
+    linear-gradient(160deg,
+      rgba(158, 118, 235, 0.28) 0%,
+      rgba(128, 95, 205, 0.20) 50%,
+      rgba(143, 105, 220, 0.24) 100%),
+    rgba(35, 22, 62, 0.24);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 30, 0.36),
+    0 0 0 1px rgba(170, 145, 255, 0.20),
+    0 4px 18px rgba(80, 40, 180, 0.40),
+    0 8px 34px rgba(60, 20, 140, 0.24);
+}
+
+.dock-cta:active {
+  transform: translateY(0) scale(0.98);
+  transition-duration: 0.07s;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 30, 0.44),
+    0 0 0 1px rgba(145, 120, 235, 0.12),
+    0 1px 4px rgba(40, 10, 100, 0.22);
+}
+
+/* ── ENTRY ANIMATION ────────────────────────────────────────────────────── */
+@keyframes dockIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-18px) scale(0.96);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .dock-bar {
+    width: min(720px, calc(100vw - 24px));
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dock-bar {
+    top: 10px;
+    width: calc(100vw - 20px);
+    padding: 5px 7px;
+    border-radius: 20px;
+    backdrop-filter: blur(28px) saturate(1.4) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.4) !important;
+  }
+
+  .dock-logo-name {
+    display: none;
+  }
+
+  .dock-nav-group {
+    gap: 0;
+  }
+
+  .dock-nav-link {
+    padding: 5px 10px;
+    font-size: 12.5px;
+  }
+
+  .dock-cta {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .dock-nav-link:hover,
+  .dock-icon-btn:hover {
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+
+@media (max-width: 420px) {
+  .dock-nav-link {
+    display: none;
+  }
+
+  .dock-divider {
+    display: none;
+  }
+}

@@ -32,13 +32,10 @@ export default function LandingPage() {
 
   return (
     <div className="mesh-bg min-h-screen">
-      {/* Particle canvas + minimap + progress bar поверх всего */}
       <EndfieldEffects />
-
       <Navbar theme={theme} onToggleTheme={toggleTheme} onWaitlist={openWaitlist} />
       <main>
         <Hero onWaitlist={openWaitlist} />
-        <StatCards />
         <FeatureGrid />
         <DownloadSection />
         <FAQ />
