@@ -5,7 +5,7 @@ import { Puzzle, Network, FileCode, Terminal, Box, Rocket } from 'lucide-react'
 import { FEATURES } from '@/lib/data'
 
 /* ─── Icon map ────────────────────────────────────────────────────── */
-const ICONS: Record<string, React.FC<{ size?: number; strokeWidth?: number }>> = {
+const ICONS: Record<string, React.ComponentType<{ size?: number | string; strokeWidth?: number | string; style?: React.CSSProperties }>> = {
   'puzzle': Puzzle,
   'network': Network,
   'file-code': FileCode,
@@ -114,30 +114,7 @@ export default function FeatureGrid() {
   return (
     <section id="features" style={{ position: 'relative' }}>
 
-      {/* Depth-2 background layer */}
-      <div aria-hidden style={{
-        position: 'absolute',
-        inset: 0,
-        background: [
-          'linear-gradient(180deg,',
-          '  rgba(0,0,0,0) 0%,',
-          '  rgba(0,0,10,0.36) 6%,',
-          '  rgba(0,0,10,0.36) 94%,',
-          '  rgba(0,0,0,0) 100%)',
-        ].join(''),
-        pointerEvents: 'none',
-        zIndex: 0,
-      }} />
 
-      {/* Denser dot grid — creates depth-2 feel vs hero */}
-      <div aria-hidden style={{
-        position: 'absolute',
-        inset: 0,
-        backgroundImage: 'radial-gradient(circle, rgba(205,214,244,0.036) 1px, transparent 1px)',
-        backgroundSize: '20px 20px',
-        pointerEvents: 'none',
-        zIndex: 0,
-      }} />
 
       <div style={{
         maxWidth: 1200,

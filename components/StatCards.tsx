@@ -1,7 +1,7 @@
 import { Package, Network, Terminal, FileCode } from 'lucide-react'
 import { STAT_CARDS } from '@/lib/data'
 
-const ICONS: Record<string, React.FC<{ size?: number }>> = {
+const ICONS: Record<string, React.ComponentType<{ size?: number | string; style?: React.CSSProperties }>> = {
   'package': Package,
   'network': Network,
   'terminal': Terminal,

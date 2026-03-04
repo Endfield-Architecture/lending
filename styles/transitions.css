@@ -1,0 +1,52 @@
+/* ══════════════════════════════════════════════════════════════
+   ENDFIELD — Section transition & canvas continuity styles
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Remove mesh-bg own background so GlobalBackdrop shows ── */
+.mesh-bg {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.mesh-bg::before {
+  display: none !important;
+}
+
+/* ── Hero canvas containment ─────────────────────────────────── */
+/* Hero already has overflow:hidden; this adds a bottom fade
+   mask on the canvas container inside it */
+.hero-canvas-wrap {
+  -webkit-mask-image: linear-gradient(to bottom,
+      black 0%,
+      black 60%,
+      rgba(0, 0, 0, 0.4) 80%,
+      transparent 100%);
+  mask-image: linear-gradient(to bottom,
+      black 0%,
+      black 60%,
+      rgba(0, 0, 0, 0.4) 80%,
+      transparent 100%);
+}
+
+/* ── Section reveal — used via IntersectionObserver ─────────── */
+.section-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.70s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.70s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Transition band chip — centered label ───────────────────── */
+.transition-chip {
+  font-family: 'JetBrains Mono', 'SF Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.10em;
+  color: rgba(108, 112, 134, 0.65);
+}

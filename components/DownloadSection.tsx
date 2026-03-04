@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Monitor, Apple, Terminal, Download, Shield, ChevronRight } from 'lucide-react'
 import { PLATFORMS } from '@/lib/data'
 
-const ICONS: Record<string, React.FC<{ size?: number; style?: React.CSSProperties }>> = {
+const ICONS: Record<string, React.ComponentType<{ size?: number | string; style?: React.CSSProperties }>> = {
   'apple': Apple,
   'monitor': Monitor,
   'terminal': Terminal,
@@ -420,7 +420,7 @@ export default function DownloadSection() {
           position: 'absolute',
           top: 0, left: 0, right: 0,
           height: 120,
-          background: 'linear-gradient(180deg, #08080f 0%, transparent 100%)',
+          background: 'linear-gradient(180deg, rgba(8,8,15,0.25) 0%, transparent 100%)',
           pointerEvents: 'none',
           zIndex: 1,
         }} />

@@ -12,7 +12,7 @@ function TopologyCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
-    const canvas = canvasRef.current
+    const canvas = canvasRef.current!
     if (!canvas) return
     const ctx = canvas.getContext('2d')!
     let raf = 0
@@ -257,7 +257,7 @@ export default function Hero({ onWaitlist }: HeroProps) {
       alignItems: 'center',
       justifyContent: 'center',
       overflow: 'hidden',
-      background: '#08080f',
+      background: 'transparent',
       paddingTop: 80,
     }}>
 
@@ -311,11 +311,13 @@ export default function Hero({ onWaitlist }: HeroProps) {
       }} />
 
       {/* ── Topology canvas ── */}
-      <div style={{
-        position: 'absolute', inset: 0, zIndex: 1,
-        opacity: mounted ? 1 : 0,
-        transition: 'opacity 1.5s ease 0.5s',
-      }}>
+      <div
+        className="hero-canvas-wrap"
+        style={{
+          position: 'absolute', inset: 0, zIndex: 1,
+          opacity: mounted ? 1 : 0,
+          transition: 'opacity 1.5s ease 0.5s',
+        }}>
         <TopologyCanvas />
       </div>
 

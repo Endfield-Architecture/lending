@@ -3,13 +3,14 @@
 import { useState, useEffect } from 'react'
 import Navbar from '@/components/Navbar'
 import Hero from '@/components/Hero'
-import StatCards from '@/components/StatCards'
 import FeatureGrid from '@/components/FeatureGrid'
 import DownloadSection from '@/components/DownloadSection'
 import FAQ from '@/components/FAQ'
 import Footer from '@/components/Footer'
 import ComingSoonModal from '@/components/ui/ComingSoonModal'
 import EndfieldEffects from '@/components/EndfieldEffects'
+import GlobalBackdrop from '@/components/GlobalBackdrop'
+import SectionTransition from '@/components/SectionTransition'
 
 export default function LandingPage() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
@@ -27,21 +28,56 @@ export default function LandingPage() {
     document.documentElement.classList.toggle('light', theme === 'light')
   }, [theme])
 
-  const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
+  const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))
   const openWaitlist = () => setModalOpen(true)
 
   return (
-    <div className="mesh-bg min-h-screen">
-      <EndfieldEffects />
-      <Navbar theme={theme} onToggleTheme={toggleTheme} onWaitlist={openWaitlist} />
-      <main>
-        <Hero onWaitlist={openWaitlist} />
-        <FeatureGrid />
-        <DownloadSection />
-        <FAQ />
-      </main>
-      <Footer />
+    <>
+      {/* Single fixed background layer — sits beneath everything */}
+      <GlobalBackdrop />
+
+      {/* Page canvas — transparent so GlobalBackdrop shows through */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 5,
+          minHeight: '100svh',
+          background: 'transparent',
+        }}
+      >
+        <EndfieldEffects />
+        <Navbar theme={theme} onToggleTheme={toggleTheme} onWaitlist={openWaitlist} />
+
+        <main>
+          {/* Hero — particles clipped inside, bottom fade built into Hero */}
+          <Hero onWaitlist={openWaitlist} />
+
+          {/* Hero → Features */}
+          <SectionTransition variant="hero-to-features" label="endfield / modules" />
+
+          {/* Features — transparent background */}
+          <FeatureGrid />
+
+          {/* Features → Download */}
+          <SectionTransition variant="features-to-download" label="endfield / releases" />
+
+          {/* Download */}
+          <DownloadSection />
+
+          {/* Download → FAQ */}
+          <SectionTransition variant="download-to-faq" label="endfield / docs" />
+
+          {/* FAQ */}
+          <FAQ />
+
+          {/* FAQ → Footer */}
+          <SectionTransition variant="faq-to-footer" />
+        </main>
+
+        <Footer />
+      </div>
+
       <ComingSoonModal open={modalOpen} onClose={() => setModalOpen(false)} />
-    </div>
+    </>
   )
 }
